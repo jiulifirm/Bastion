@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-28",
+  "platform": "macOS arm64, Swift 6.4",
+  "reference": {
+    "ssotool_version": "3.3.58.0",
+    "localagent_version": "3.3.56.0"
+  },
+  "entry_scheme": "ssosecdb",
+  "tested": [
+    "Windows vendor encryption and parser vs native macOS decoding for DB2, MySQL, SQL Server, Oracle, PostgreSQL, GaussDB, DM, FTP, SFTP, RDP",
+    "Invalid and oversized envelope rejection",
+    "Swift warnings treated as errors",
+    "Real local TCP: fragmented acknowledgement, greeting preservation, 200 KB bidirectional transfer, backpressure and half-close",
+    "Real local TCP: rejected handshake blocks client authentication; stopping an active tunnel closes both peers",
+    "DataGrip auth payload and managed UUID preservation; Oracle SID mapping and missing custom-driver rejection",
+    "Real child process pipe transfer and timeout; one-use current-user Unix socket without credential files",
+    "Pinned public leaf certificate SHA-256 and Security framework validity-date representation",
+    "Two additional numeric-JSON fixtures generated and checked using the Windows parser",
+    "Live pinned HTTPS GET to the configured gateway (no cookies, credentials or ticket transmitted)",
+    "Actual DataGrip CLI in an isolated temporary project: create/auth, modify with stable UUID, list verification and deletion of the test source",
+    "Registered macOS ssosecdb URL event delivered a synthetic RDP envelope intact to the signed app; no remote session started",
+    "Ego portal: successful DB callback compatibility preserves Mac UA outside the callback; vendor installation prompt replaced without faking server status",
+    "Native stdin-only encrypted-URI forwarding from Ego; malformed input rejection without output",
+    "Packaged app live SSO report accepted after user-approved exact-IP ATS exception; pinned certificate/date, HTTPS 443, TLS 1.2+ retained",
+    "Live MySQL LocalAgent handshake and greeting: protocol 10, server 8.0.43-260600, 81-byte greeting",
+    "Actual native data source saved in the default DataGrip project using PasswordSafe; user confirmed Test Connection succeeded",
+    "RFC 6238 Appendix B: all 18 SHA1/SHA256/SHA512 vectors, configuration validation and fractional expiry boundary",
+    "Portal login payload excludes TOTP seed; single-use login Unix socket and private-directory cleanup",
+    "Synthetic login forms: single submission, mode matching, expiry, CAPTCHA and manual-input stops",
+    "Actual Ego helper recognizes the existing authenticated session without retrieving or submitting credentials",
+    "Real encrypted HTTP loopback ingress: exact Origin/CORS, ECDH/HKDF/AES-GCM and tamper rejection",
+    "WebCrypto encryption interoperates with independent Node/OpenSSL decryption, including maximum-sized URI",
+    "Browser encrypted dispatch keeps URI out of iframe and prevents late handoff after stopping",
+    "Native Keychain configuration UI rendered with secure password and TOTP fields; no test credentials saved",
+    "Native configuration save commits field editing, retains entries on validation failure and reports specific missing fields",
+    "Ego helper stderr status is captured explicitly without changing other client subprocess secret-output suppression",
+    "Windows .NET 10 P256/HKDF/HMAC/AES-GCM public fixture verified by independent Mac CryptoKit; RFC padded Base32 exporter vector",
+    "Authorized real one-time Windows CurrentUser DPAPI linked-token migration to Mac Keychain; account match and same-time TOTP proof verified before save; temporary scheduled task and guest files removed",
+    "Actual Ego portal automatic encrypted loopback handoff, native SSO report, MySQL greeting and managed DataGrip source refresh at 127.0.0.1:51404; no manual ticket transfer",
+    "Fresh Ego phone-token login after explicit portal logout and an empty password/token form: exactly one automated submission with username/password/OTP populated, authenticated desktop restored and native bridge installed; observation marker removed"
+  ],
+  "test_data": "Committed fixtures contain synthetic documentation addresses and nonlive tickets only. Live tickets/credentials were held in memory and handed to the native app and DataGrip without writing them to repository files.",
+  "not_yet_verified": [
+    "FTP and SFTP transfer",
+    "SSH and RDP browser workflow",
+    "Other database protocols live authorization/authentication"
+  ],
+  "official_mac_alternative": "https://support.huaweicloud.com/intl/en-us/usermanual-cbh/cbh_02_0027005.html",
+  "reference_binary_sha256": {
+    "LocalAgent.exe": "bdda5833e97a12cc9c2f010d39f194ce25b0f2c1c004989c39bfdb0ecc6b672c",
+    "SsoTool.exe": "9b80b97459b066d1b2cc86b06b046a79cdfbf1edf44e636011b2b8099c668ff9"
+  },
+  "live_mysql": {
+    "gateway": "198.51.100.10",
+    "resource": "192.0.2.20:3306",
+    "local_endpoint_at_validation": "127.0.0.1:56423",
+    "datagrip_source": "Bastion · MySQL · 192.0.2.20:3306",
+    "authentication_evidence": "User confirmed DataGrip Test Connection success; no business-table query performed",
+    "automatic_ego_handoff": {
+      "local_endpoint": "127.0.0.1:51404",
+      "mysql_greeting": "Protocol 10, server 8.0.43-260600, 81 bytes",
+      "datagrip_sync": "Managed source refreshed using supported CLI and PasswordSafe",
+      "authentication_evidence": "User confirmed DataGrip Test Connection success for the refreshed endpoint; no business-table query performed"
+    }
+  },
+  "token_migration": {
+    "source": "Only the token linked by the Windows Guard portal profile; CurrentUser DPAPI",
+    "destination": "Mac local Keychain",
+    "account_match": true,
+    "totp_proof_verified": true,
+    "keychain_write_acknowledged": true,
+    "temporary_task_and_guest_files_removed": true,
+    "windows_original_files_modified": false
+  },
+  "fresh_phone_token_login": {
+    "verified_at": "2026-10-28T14:46:52+08:00",
+    "browser": "Ego",
+    "precondition": "Portal logout confirmed; login form visible with empty password and OTP",
+    "credential_source": "Mac Keychain via current-user one-use Unix socket; current OTP only, no seed sent to browser",
+    "phone_token_mode": true,
+    "automated_submission_count": 1,
+    "required_fields_populated": true,
+    "otp_format_valid": true,
+    "authenticated_desktop_restored": true,
+    "native_bridge_installed": true,
+    "evidence": "Temporary browser click-capture retained only booleans, count and timestamps; marker removed after verification",
+    "mysql_greeting_after_relogin": "Existing 127.0.0.1:51404 tunnel still returned protocol 10 / server 8.0.43-260600; no SQL or business-table query performed"
+  },
+  "mysql_fixed_ports": {
+    "date": "2026-10-28",
+    "discovered_mysql_resources": 10,
+    "discovery": "Protocol-based, paginated authorized host catalog; includes an RDS resource whose name does not contain MySQL.",
+    "fixed_loopback_ports": [
+      33060,
+      33061,
+      33062,
+      33063,
+      33064,
+      33065,
+      33066,
+      33067,
+      33068,
+      33069
+    ],
+    "application_restart_preserved_all_ports": true,
+    "refresh_preserved_all_ports": true,
+    "datagrip": {
+      "saved_sources": 10,
+      "existing_managed_uuid_preserved": true,
+      "credentials": "Supported CLI stdin and PasswordSafe; no ordinary credential file."
+    },
+    "mysql_greetings_passed": 7,
+    "not_confirmed_usable": [
+      {
+        "resource": "192.0.2.21:3306",
+        "phase": "gateway TCP acknowledgement timed out"
+      },
+      {
+        "resource": "192.0.2.22:3306",
+        "phase": "gateway closed before TCP acknowledgement"
+      },
+      {
+        "resource": "192.0.2.23:3306",
+        "phase": "gateway TCP acknowledgement timed out"
+      }
+    ],
+    "validation": "34 enabled Swift tests and 19 Node tests passed; two opt-in tests skipped. Actual installed app, loopback greetings, native session refresh, restart persistence, and DataGrip metadata verified. No business table queries were executed."
+  }
+}

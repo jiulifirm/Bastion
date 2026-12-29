@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "111",
+  "name": "Bastion · Ego 通信助手",
+  "version": "0.1.0",
+  "description": "在堡垒机页面与本机 Bastion 建立常驻通信，恢复网页适配和 MySQL 固定端口连接。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqxMEVhRiM0/OzUMJ4TZMYmynBVYTHA8YdOkVTPc/qPMOcwIavzhBV6SivBrbWj4B+I6rj4UUhjtG3TUU1urPlTyVSoS3CSTeranAsqCU7/CTB1q6+jdI2GHAt2182fLKKEoMJHsPHl3BE0v4IJL4lIUrmiBwVrNwharXUHJ9oNJ5sVj14W9iAdkNBemTeSLEHyLH4JoV4g3ywFjuXD27wxrtsUjOQtVGxs3X+8oE3ZHQBCkL/zLMJOU6jyTsxZHirsezj5KSIwMNQyKDalIhNbMdqs16u+Os5aX4TZEAi2z0VwH9oEJSiKmJSZa82JN0UN1RZB0RLgURIB4fcITIJQIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://198.51.100.10/*",
+    "https://203.0.113.10/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Bastion",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://198.51.100.10/*",
+        "https://203.0.113.10/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "world": "ISOLATED"
+    },
+    {
+      "matches": [
+        "https://198.51.100.10/*",
+        "https://203.0.113.10/*"
+      ],
+      "js": [
+        "portal-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}

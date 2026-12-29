@@ -1,0 +1,7 @@
+{
+  "context": "bastion-token-migration-v1:OFFLINE-PUBLIC-FIXTURE",
+  "payload": "OFFLINE-NONLIVE-MIGRATION-PAYLOAD",
+  "publicKey": "BMf89BxNilXkfF4KZ9ZSZ1ZTVFZBB66dew6vgiHMj1Lh3q+vKRfeE2oiV1Nmocg1+Rks0yqj+mUIHO3XmqalK6A=",
+  "envelope": "OPrUvMoQ7q2OobWJmj1YdwsrOpkHJMRtllEuWLpjYQfqcu3B2vjQQ+KZkZscSoG4E8uCz8hUPl8dXCserw==",
+  "serverProof": "FhGIIsNie98FbnBjb0fU+GCIeQIFfDMQgd/rTDv4Wvc="
+}
