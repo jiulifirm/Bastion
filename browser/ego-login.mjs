@@ -49,7 +49,7 @@ async function portal(showPage = false) {
     const matches = tabs.filter(tab => {
       try {
         const url = new URL(tab.url);
-        return url.origin === "https://198.51.100.10" && ["/", "/index.html"].includes(url.pathname);
+        return url.origin === "https://bastion.example.com" && ["/", "/index.html"].includes(url.pathname);
       } catch { return false; }
     });
     let page;
@@ -58,7 +58,7 @@ async function portal(showPage = false) {
     else {
       const blank = tabs.find(tab => tab.url === "about:blank");
       page = blank ? (blank.label ? task.page(blank.label) : await task.adopt(blank.page)) : await task.newPage();
-      await page.goto("https://198.51.100.10/");
+      await page.goto("https://bastion.example.com/");
     }
     if (showPage) await page.cdp("Page.bringToFront");
     return { task, page };

@@ -1,6 +1,6 @@
 // These functions execute in the portal, so each keeps its dependencies local.
 export function loginFormState(requiresTotp) {
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin)) return "blocked-origin";
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin)) return "blocked-origin";
   const visible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
   const inputs = [...document.querySelectorAll("input")].filter(visible);
   const field = placeholder => inputs.find(node => node.getAttribute("placeholder")?.trim() === placeholder);
@@ -25,7 +25,7 @@ export function loginFormState(requiresTotp) {
 }
 
 export function submitLogin(payload) {
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin)) return "blocked-origin";
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin)) return "blocked-origin";
   if (window.bastionLoginManual) return "manual-active";
   const visible = node => !!(node && (node.offsetWidth || node.offsetHeight || node.getClientRects().length));
   const inputs = [...document.querySelectorAll("input")].filter(visible);

@@ -8,7 +8,7 @@ function fixture(pages) {
   const host = { $options: { name: "host-operation" }, REQUEST: { EXTRA_PARAMS: {} }, $children: [],
     requestOriginYabList: async (_, options) => { requests.push(options.data); return pages[options.data.page - 1]; } };
   const root = { $options: { name: "app" }, $children: [host] };
-  const context = { location: { origin: "https://198.51.100.10" }, window: {},
+  const context = { location: { origin: "https://bastion.example.com" }, window: {},
     document: { querySelector: () => ({ __vue__: root }) } };
   return { context, host, root, requests,
     discover: () => runInNewContext(`(${discoverMySQL.toString()})()`, context) };
@@ -24,7 +24,7 @@ test("app restoration only requests previously connected resources while publish
     if (fn === startMySQLResource) { started.push(argument.id); return true; }
     catalogs.push(argument);
   } };
-  const result = await connectAllMySQL(page, ["198.51.100.10|mysql:2:102:192.0.2.2:3306"]);
+  const result = await connectAllMySQL(page, ["bastion.example.com|mysql:2:102:192.0.2.2:3306"]);
   assert.deepEqual(started, [2]);
   assert.deepEqual(catalogs, [resources]);
   assert.deepEqual(result, { total: 1, accepted: 1, blocked: 0 });
@@ -78,7 +78,7 @@ test("a resource requests its selected account once and never returns database c
 
 test("private MySQL hands off the encrypted API response without a vendor clientTool", async () => {
   const f = fixture([]);
-  f.context.location.origin = "https://203.0.113.10";
+  f.context.location.origin = "https://bastion-internal.example.com";
   f.context.resource = { id: 1, accountID: 101, name: "OFFLINE", accountName: "root", host: "192.0.2.1", port: 3306 };
   const events = [];
   f.context.window.bastionPortalBridge = {

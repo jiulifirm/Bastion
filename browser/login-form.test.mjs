@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { loginFormState, submitLogin } from "./login-form.mjs";
 
-function fixture({ token = false, captcha = false, origin = "https://198.51.100.10" } = {}) {
+function fixture({ token = false, captcha = false, origin = "https://bastion.example.com" } = {}) {
   class Input {
     constructor(placeholder) { this.placeholder = placeholder; this.offsetWidth = 100; this.current = ""; }
     get value() { return this.current; }

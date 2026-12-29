@@ -21,7 +21,7 @@ test("reloading the isolated adapter replaces its listeners and never duplicates
   window.top = window;
   const chrome = { runtime: { id: "OFFLINE", onMessage: { addListener: fn => runtimeListeners.add(fn),
     removeListener: fn => runtimeListeners.delete(fn) }, sendMessage: async () => { deliveries++; return { ok: true }; } } };
-  const context = { window, chrome, location: { origin: "https://198.51.100.10", pathname: "/" },
+  const context = { window, chrome, location: { origin: "https://bastion.example.com", pathname: "/" },
     TextEncoder, crypto, setTimeout, clearTimeout };
   runInNewContext(source, context); runInNewContext(source, context);
   assert.equal(listeners.size, 1); assert.equal(runtimeListeners.size, 1);
@@ -31,11 +31,11 @@ test("reloading the isolated adapter replaces its listeners and never duplicates
   window.__bastionExtensionContent.stop();
   assert.equal(listeners.size, 0); assert.equal(runtimeListeners.size, 0);
 });
-const sender = { id: "OFFLINE-EXTENSION", frameId: 0, url: "https://198.51.100.10/#/desktop",
-  tab: { id: 1, url: "https://198.51.100.10/#/desktop" } };
-const publicKey = "198.51.100.10|mysql:1:2:192.0.2.1:3306";
-const privateKey = "203.0.113.10|mysql:1:2:192.0.2.1:3306";
-const privateTab = { id: 2, url: "https://203.0.113.10/#/desktop" };
+const sender = { id: "OFFLINE-EXTENSION", frameId: 0, url: "https://bastion.example.com/#/desktop",
+  tab: { id: 1, url: "https://bastion.example.com/#/desktop" } };
+const publicKey = "bastion.example.com|mysql:1:2:192.0.2.1:3306";
+const privateKey = "bastion-internal.example.com|mysql:1:2:192.0.2.1:3306";
+const privateTab = { id: 2, url: "https://bastion-internal.example.com/#/desktop" };
 const privateSender = { ...sender, url: privateTab.url, tab: privateTab };
 function fixture(storage = {}) {
   const sent = [], commands = [], writes = [], focused = [];
@@ -66,7 +66,7 @@ function fixture(storage = {}) {
 
 test("an explicit login uses the visible portal instead of an older background session", async () => {
   const f = fixture();
-  const foreground = { id: 2, windowId: 10, url: "https://198.51.100.10/#/login", active: true, lastAccessed: 20 };
+  const foreground = { id: 2, windowId: 10, url: "https://bastion.example.com/#/login", active: true, lastAccessed: 20 };
   f.chrome.tabs.query = async query => query.lastFocusedWindow ? [foreground] : [{ ...sender.tab, lastAccessed: 1 }, foreground];
   const targets = [];
   f.chrome.tabs.sendMessage = async (id, value) => {
@@ -84,7 +84,7 @@ test("an explicit login uses the visible portal instead of an older background s
 
 test("an explicit login opens a visible portal when another website is in front", async () => {
   const f = fixture(), targets = [], opened = [];
-  const visible = { id: 2, windowId: 10, url: "https://198.51.100.10/", active: true };
+  const visible = { id: 2, windowId: 10, url: "https://bastion.example.com/", active: true };
   f.chrome.tabs.query = async query => query.lastFocusedWindow ? [] : [sender.tab, visible];
   const bridge = createBridge(f.chrome);
   f.chrome.tabs.create = async options => {
@@ -98,14 +98,14 @@ test("an explicit login opens a visible portal when another website is in front"
   await bridge.handle({ type: "page-ready", loggedIn: true }, sender);
   f.port.onMessage.emit({ type: "command", id: "OFFLINE", action: "prepare", foreground: true });
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(opened, [{ url: "https://198.51.100.10/", active: true }]);
+  assert.deepEqual(opened, [{ url: "https://bastion.example.com/", active: true }]);
   assert.deepEqual(targets, [2]);
   bridge.native.stop();
 });
 
 test("a new portal waits for navigation even when its tab is temporarily missing from URL queries", { timeout: 3000 }, async () => {
   const f = fixture(), targets = [];
-  const visible = { id: 2, windowId: 10, url: "https://198.51.100.10/", active: true };
+  const visible = { id: 2, windowId: 10, url: "https://bastion.example.com/", active: true };
   let queries = 0, completed;
   const result = new Promise(resolve => { completed = resolve; });
   const bridge = createBridge(f.chrome);
@@ -130,7 +130,7 @@ test("a new portal waits for navigation even when its tab is temporarily missing
 });
 
 test("extension routing rejects foreign origins, subframes and forged extension senders", async () => {
-  for (const url of ["http://198.51.100.10/", "https://198.51.100.10:8443/", "https://example.com/", "https://198.51.100.10/proxy/ssh"]) {
+  for (const url of ["http://bastion.example.com/", "https://bastion.example.com:8443/", "https://example.com/", "https://bastion.example.com/proxy/ssh"]) {
     assert.equal(portalURL(url), false);
     assert.equal(contentSender({ ...sender, url }, sender.id), false);
   }
@@ -147,14 +147,14 @@ test("extension routing rejects foreign origins, subframes and forged extension 
 test("private deliveries require a compatible native app and use the actual sender gateway", async () => {
   const f = fixture(), bridge = createBridge(f.chrome);
   await bridge.handle({ type: "page-ready", loggedIn: true }, privateSender);
-  const delivery = { type: "delivery", gateway: "198.51.100.10", payload: '{"kind":"mysql-catalog","resources":[]}' };
+  const delivery = { type: "delivery", gateway: "bastion.example.com", payload: '{"kind":"mysql-catalog","resources":[]}' };
   try {
     f.port.onMessage.emit({ type: "state", available: true, instance: "OLD", resourceKeys: [] });
     await assert.rejects(bridge.handle(delivery, privateSender), /gateway-unavailable/);
     assert.equal(f.sent.length, 0);
-    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["198.51.100.10", "203.0.113.10"] });
+    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["bastion.example.com", "bastion-internal.example.com"] });
     const sent = bridge.handle(delivery, privateSender);
-    assert.equal(f.sent[0].gateway, "203.0.113.10");
+    assert.equal(f.sent[0].gateway, "bastion-internal.example.com");
     f.port.onMessage.emit({ type: "response", id: f.sent[0].id, ok: true });
     assert.deepEqual(await sent, { ok: true });
   } finally { bridge.native.stop(); }
@@ -171,12 +171,12 @@ test("a private login uses only the private portal even when the public portal i
   try {
     await bridge.handle({ type: "page-ready", loggedIn: true }, sender);
     await bridge.handle({ type: "page-ready", loggedIn: false }, privateSender);
-    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["198.51.100.10", "203.0.113.10"] });
+    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["bastion.example.com", "bastion-internal.example.com"] });
     await bridge.settled();
-    f.port.onMessage.emit({ type: "command", id: "OFFLINE", action: "login", gateway: "203.0.113.10", login: "NONLIVE", foreground: true });
+    f.port.onMessage.emit({ type: "command", id: "OFFLINE", action: "login", gateway: "bastion-internal.example.com", login: "NONLIVE", foreground: true });
     await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(targets, [{ id: 2, gateway: "203.0.113.10" }]);
-    assert.deepEqual(f.sent.at(-1), { type: "result", id: "OFFLINE", outcome: "logged-in", gateway: "203.0.113.10" });
+    assert.deepEqual(targets, [{ id: 2, gateway: "bastion-internal.example.com" }]);
+    assert.deepEqual(f.sent.at(-1), { type: "result", id: "OFFLINE", outcome: "logged-in", gateway: "bastion-internal.example.com" });
   } finally { bridge.native.stop(); }
 });
 
@@ -192,9 +192,9 @@ test("private database commands skip a newer tab without the legacy adapter", as
   try {
     await bridge.handle({ type: "page-ready", loggedIn: true }, { ...privateSender, tab: staleTab });
     await bridge.handle({ type: "page-ready", loggedIn: true, legacyMySQL: true }, privateSender);
-    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["203.0.113.10"] });
+    f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [], gateways: ["bastion-internal.example.com"] });
     await bridge.settled();
-    f.port.onMessage.emit({ type: "command", id: "OFFLINE", action: "connect", gateway: "203.0.113.10" });
+    f.port.onMessage.emit({ type: "command", id: "OFFLINE", action: "connect", gateway: "bastion-internal.example.com" });
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(targets, [2]);
   } finally { bridge.native.stop(); }
@@ -222,16 +222,16 @@ test("app replacement restores only previous resource identities once and stores
   f.chrome.tabs.sendMessage = async (id, message) => {
     if (message.type !== "portal-command") return;
     f.commands.push(message.command);
-    assert.equal(id, message.command.gateway === "203.0.113.10" ? 2 : 1);
+    assert.equal(id, message.command.gateway === "bastion-internal.example.com" ? 2 : 1);
     restored.push(...message.command.resourceKeys);
     f.port.onMessage.emit({ type: "state", available: true, instance: "NEW", resourceKeys: [...restored],
-      gateways: ["198.51.100.10", "203.0.113.10"], reason: "connections" });
+      gateways: ["bastion.example.com", "bastion-internal.example.com"], reason: "connections" });
     return { status: "logged-in" };
   };
   await bridge.handle({ type: "page-ready", loggedIn: true }, sender);
   await bridge.handle({ type: "page-ready", loggedIn: true, legacyMySQL: true }, privateSender);
   const state = { type: "state", available: true, instance: "NEW", resourceKeys: [],
-    gateways: ["198.51.100.10", "203.0.113.10"], reason: "connected" };
+    gateways: ["bastion.example.com", "bastion-internal.example.com"], reason: "connected" };
   f.port.onMessage.emit(state);
   f.port.onMessage.emit(state);
   await bridge.settled();
@@ -262,10 +262,10 @@ test("catalog discovery does not launch an app, and native disconnect does not r
 
 test("the legacy encrypted payload is accepted only for the private sender gateway", () => {
   const session = { kind: "mysql-session", resource: { accountID: 1 }, encryptedDB: "A".repeat(32) };
-  assert.equal(deliveryPayload(JSON.stringify(session), "203.0.113.10"), true);
-  assert.equal(deliveryPayload(JSON.stringify(session), "198.51.100.10"), false);
-  assert.equal(deliveryPayload(JSON.stringify({ ...session, uri: "ssosecdb://OFFLINE" }), "203.0.113.10"), false);
-  assert.equal(deliveryPayload("ssodb://OFFLINE", "203.0.113.10"), false);
+  assert.equal(deliveryPayload(JSON.stringify(session), "bastion-internal.example.com"), true);
+  assert.equal(deliveryPayload(JSON.stringify(session), "bastion.example.com"), false);
+  assert.equal(deliveryPayload(JSON.stringify({ ...session, uri: "ssosecdb://OFFLINE" }), "bastion-internal.example.com"), false);
+  assert.equal(deliveryPayload("ssodb://OFFLINE", "bastion-internal.example.com"), false);
 });
 
 test("document startup installs once, publishes only metadata and restores on a new page", async () => {
@@ -281,7 +281,7 @@ test("document startup installs once, publishes only metadata and restores on a 
     loginFormState: () => "logged-in", submitLogin: () => { throw new Error("No login authorized"); },
     discoverMySQL: async () => ({ resources: [] }), connectAllMySQL: async () => { sessions++; },
   };
-  const context = { window, document, dependencies, location: { origin: "https://198.51.100.10", pathname: "/" },
+  const context = { window, document, dependencies, location: { origin: "https://bastion.example.com", pathname: "/" },
     crypto, MutationObserver: function () { return observer; },
     setTimeout: fn => { timers.add(fn); return fn; }, clearTimeout: fn => timers.delete(fn), setInterval: () => 1, clearInterval() {} };
   const install = () => runInNewContext(`(${installPortalExtension.toString()})(dependencies)`, context);

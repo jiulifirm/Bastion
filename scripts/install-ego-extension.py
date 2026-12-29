@@ -25,8 +25,8 @@ def install(app, ego, support):
         raise RuntimeError("Unexpected browser identifier")
     source = app / "Contents/Resources/ego-extension"
     manifest = json.loads((source / "manifest.json").read_text())
-    public_portal = ["https://198.51.100.10/*"]
-    if manifest.get("host_permissions") not in (public_portal, public_portal + ["https://203.0.113.10/*"]) or \
+    public_portal = ["https://bastion.example.com/*"]
+    if manifest.get("host_permissions") not in (public_portal, public_portal + ["https://bastion-internal.example.com/*"]) or \
             set(manifest.get("permissions", [])) != {"nativeMessaging", "storage", "scripting"}:
         raise RuntimeError("Unexpected extension permissions")
     public_key = base64.b64decode(manifest["key"], validate=True)

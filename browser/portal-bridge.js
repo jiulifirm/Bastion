@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin) || window.top !== window) {
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin) || window.top !== window) {
     throw new Error("Bastion bridge: unsupported portal");
   }
   const version = 7;
@@ -86,7 +86,7 @@
       await window.bastionNativeTransport.deliver(value);
       return;
     }
-    if (location.origin !== "https://198.51.100.10" || !transport || !running ||
+    if (location.origin !== "https://bastion.example.com" || !transport || !running ||
         typeof window.bastionSealEnvelope !== "function") throw new Error("Local bridge unavailable");
     const payload = await window.bastionSealEnvelope(transport, value);
     if (!running || (current !== undefined && generation !== current)) throw new Error("Local bridge stopped");
@@ -246,7 +246,7 @@
   window.bastionPortalBridge = Object.freeze({
     state: () => ({ version, active: running, components: patched.size, phase }),
     async deliverPrivateMySQL(resource, encryptedDB) {
-      if (location.origin !== "https://203.0.113.10") throw new Error("Unsupported private MySQL portal");
+      if (location.origin !== "https://bastion-internal.example.com") throw new Error("Unsupported private MySQL portal");
       await deliver(JSON.stringify({ kind: "mysql-session", resource, encryptedDB }));
     },
     async deliverCatalog(resources) {

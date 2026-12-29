@@ -1,6 +1,6 @@
 // Runs in the authenticated portal and returns only resource metadata, never credentials.
 export async function discoverMySQL() {
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin)) throw new Error("Unsupported portal");
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin)) throw new Error("Unsupported portal");
   let host;
   const walk = vm => {
     if (vm.$options.name === "host-operation" && !vm.REQUEST?.EXTRA_PARAMS?.top) host = vm;
@@ -46,8 +46,8 @@ export async function discoverMySQL() {
 }
 
 export async function startMySQLResource(resource) {
-  const privatePortal = location.origin === "https://203.0.113.10";
-  if (!privatePortal && location.origin !== "https://198.51.100.10") return false;
+  const privatePortal = location.origin === "https://bastion-internal.example.com";
+  if (!privatePortal && location.origin !== "https://bastion.example.com") return false;
   let login;
   const walk = vm => {
     if (vm.$options.name === "resource-login") login = vm;
@@ -89,7 +89,7 @@ export async function startMySQLResource(resource) {
   return false;
 }
 
-export async function connectAllMySQL(page, resourceKeys, gateway = "198.51.100.10") {
+export async function connectAllMySQL(page, resourceKeys, gateway = "bastion.example.com") {
   const catalog = await page.evaluate(discoverMySQL);
   await page.evaluate(resources => window.bastionPortalBridge.deliverCatalog(resources), catalog.resources);
   let accepted = 0;

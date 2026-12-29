@@ -156,7 +156,7 @@ public enum BastionMCPTools {
     private static var gatewayProperty: JSONValue {
         .object([
             "type": .string("string"),
-            "description": .string("Target bastion gateway host: 198.51.100.10 (public cloud) or 203.0.113.10 (private cloud). Defaults to the currently selected gateway."),
+            "description": .string("Target bastion gateway host: bastion.example.com (public cloud) or bastion-internal.example.com (private cloud). Defaults to the currently selected gateway."),
             "enum": .array(GatewayPolicy.supported.map { .string($0.host) }),
         ])
     }
@@ -173,7 +173,7 @@ public enum BastionMCPTools {
         ),
         MCPToolDefinition(
             name: "list_gateways",
-            description: "List supported bastion gateways (public cloud 198.51.100.10 and private cloud 203.0.113.10) with discovered MySQL resource counts, active tunnel counts, and verified handshake counts.",
+            description: "List supported bastion gateways (public cloud bastion.example.com and private cloud bastion-internal.example.com) with discovered MySQL resource counts, active tunnel counts, and verified handshake counts.",
             inputSchema: .object([
                 "type": .string("object"),
                 "properties": .object([:]),

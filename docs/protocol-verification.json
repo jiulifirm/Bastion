@@ -51,7 +51,7 @@
     "SsoTool.exe": "9b80b97459b066d1b2cc86b06b046a79cdfbf1edf44e636011b2b8099c668ff9"
   },
   "live_mysql": {
-    "gateway": "198.51.100.10",
+    "gateway": "bastion.example.com",
     "resource": "192.0.2.20:3306",
     "local_endpoint_at_validation": "127.0.0.1:56423",
     "datagrip_source": "Bastion · MySQL · 192.0.2.20:3306",

@@ -29,12 +29,12 @@ cat >"$app_dir/Contents/Info.plist" <<'PLIST'
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppTransportSecurity</key><dict>
     <key>NSExceptionDomains</key><dict>
-      <key>198.51.100.10</key><dict>
+      <key>bastion.example.com</key><dict>
         <key>NSExceptionAllowsInsecureHTTPLoads</key><true/>
         <key>NSExceptionMinimumTLSVersion</key><string>TLSv1.2</string>
         <key>NSExceptionRequiresForwardSecrecy</key><true/>
       </dict>
-      <key>203.0.113.10</key><dict>
+      <key>bastion-internal.example.com</key><dict>
         <key>NSExceptionAllowsInsecureHTTPLoads</key><true/>
         <key>NSExceptionMinimumTLSVersion</key><string>TLSv1.2</string>
         <key>NSExceptionRequiresForwardSecrecy</key><true/>

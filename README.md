@@ -4,6 +4,26 @@ macOS 原生华为云堡垒机客户端项目，逐步实现与现用 SsoTool / 
 
 > Bastion 是独立开发的非官方兼容客户端，不是华为云产品，也不隶属于或受其支持。请仅连接你有权使用的堡垒机网关。
 
+## 界面预览
+
+### 双网关多实例与 MySQL 固定端口管理
+
+支持公有云与私有云多套堡垒机实例并发运行、自动发现授权 MySQL 资源、持久分配 `127.0.0.1:33060–33999` 固定回环端口、无认证 MySQL 协议握手健康探测，以及一键同步连接与凭据至 DataGrip `PasswordSafe`：
+
+![双网关多实例与 MySQL 固定端口管理](docs/screenshots/connections.png)
+
+### Keychain 凭据托管、Ego 通信扩展与原生动态令牌
+
+支持 macOS 登录钥匙串托管账号密码与 TOTP 种子、单次受控自动登录（遇验证码或人工输入立即交回）、双向代码签名校验的 Ego 常驻通信扩展，以及内置 RFC 6238 动态令牌查看器：
+
+| 本机 Keychain 登录与 TOTP 配置 | Ego 浏览器常驻通信扩展 |
+| :---: | :---: |
+| ![本机 Keychain 登录与 TOTP 配置](docs/screenshots/keychain-login.png) | ![Ego 浏览器常驻通信扩展](docs/screenshots/ego-extension.png) |
+
+<p align="center">
+  <img src="docs/screenshots/totp-token.png" width="380" alt="原生动态令牌窗口（RFC 6238 TOTP）">
+</p>
+
 ## 项目范围
 
 - 数据库：MySQL、PostgreSQL、Oracle、SQL Server、DB2、GaussDB、DM，交给 DataGrip。
@@ -73,11 +93,11 @@ open .build/Bastion.app
 
 ## 堡垒机实例
 
-> 公开仓库默认使用 RFC 5737 文档示例地址（`198.51.100.10` 与 `203.0.113.10`）及离线合成测试证书指纹。实际编译部署前，请在 `Sources/BastionCore/PortalReporter.swift`、`scripts/build-app.sh`、`scripts/install-ego-extension.py` 及 `browser/` 中将其替换为获授权堡垒机的实际地址与叶证书 SHA-256 指纹；切勿将真实网关证书、凭据或会话票据提交到公开仓库。
+> 公开仓库默认使用 RFC 2606 标准示例域名（`bastion.example.com` 与 `bastion-internal.example.com`）及离线合成测试证书指纹。实际编译部署前，请在 `Sources/BastionCore/PortalReporter.swift`、`scripts/build-app.sh`、`scripts/install-ego-extension.py` 及 `browser/` 中将其替换为获授权堡垒机的实际地址与叶证书 SHA-256 指纹；切勿将真实网关证书、凭据或会话票据提交到公开仓库。
 
-主窗口为公有云 `198.51.100.10` 和私有云 `203.0.113.10` 各提供一个签页。每个签页显示该实例的连接状态和 MySQL 列表，两套实例的隧道可同时运行。Keychain 条目、自动登录设置、资源缓存和固定端口按网关区分。原实例继续使用已有的端口及 DataGrip 数据源名称，内网实例的数据源名称包含网关地址。
+主窗口为公有云 `bastion.example.com` 和私有云 `bastion-internal.example.com` 各提供一个签页。每个签页显示该实例的连接状态和 MySQL 列表，两套实例的隧道可同时运行。Keychain 条目、自动登录设置、资源缓存和固定端口按网关区分。原实例继续使用已有的端口及 DataGrip 数据源名称，内网实例的数据源名称包含网关地址。
 
-应用访问内网实例 `203.0.113.10:443` 时，使用 TLS 1.2 或更高版本，并验证叶证书的固定 SHA-256 指纹和有效期。应用在转交自动登录凭据前先检查 HTTPS。Ego 仍执行自身的证书校验，网页登录需要由 Ego 信任的证书。首次从仅支持公网实例的版本升级时，需要更新 Ego 扩展。
+应用访问内网实例 `bastion-internal.example.com:443` 时，使用 TLS 1.2 或更高版本，并验证叶证书的固定 SHA-256 指纹和有效期。应用在转交自动登录凭据前先检查 HTTPS。Ego 仍执行自身的证书校验，网页登录需要由 Ego 信任的证书。首次从仅支持公网实例的版本升级时，需要更新 Ego 扩展。
 
 公有云使用新版 SsoTool 会话格式。私有云 MySQL 使用旧版加密会话，经 Ego 扩展的原生通道交接。票据省略目标地址或端口时，Bastion 使用该会话对应的已发现资源补齐，并核对目标和账号。
 
@@ -91,7 +111,7 @@ python3 scripts/install-ego-extension.py
 
 脚本注册 `io.github.jiulifirm.bastion` Native Messaging 宿主，并将扩展复制到 `~/Library/Application Support/Bastion/ego-extension`。实测 Ego 0.6.2.5 读取 `~/Library/Application Support/Google/Chrome/NativeMessagingHosts` 兼容注册目录；其自身数据目录下的同名注册不会被读取。宿主仍强制校验 Ego 的签名和 Team ID，Chrome 无法通过此校验。在 Ego 的 `chrome://extensions` 打开开发者模式，选择“加载已解压的扩展程序”并选中该目录；此步骤首次安装时需要完成一次。应用菜单“Ego 通信扩展…”可再次显示该目录。更新后在扩展管理页重新加载该扩展。
 
-扩展固定 ID 为 `odjmnmlpmiecdlecphmjhneednjnjcig`，请求 `nativeMessaging`、`storage`、`scripting`，站点权限限于 `https://198.51.100.10/*` 和 `https://203.0.113.10/*`。网页脚本仅在顶层首页和 `index.html` 接入。浏览器与应用通过标准输入输出和当前用户专用 Unix socket 通信。宿主校验扩展来源及 Ego 的 Developer ID，应用校验对端进程签名。Socket 目录权限为 0700，文件权限为 0600。
+扩展固定 ID 为 `odjmnmlpmiecdlecphmjhneednjnjcig`，请求 `nativeMessaging`、`storage`、`scripting`，站点权限限于 `https://bastion.example.com/*` 和 `https://bastion-internal.example.com/*`。网页脚本仅在顶层首页和 `index.html` 接入。浏览器与应用通过标准输入输出和当前用户专用 Unix socket 通信。宿主校验扩展来源及 Ego 的 Developer ID，应用校验对端进程签名。Socket 目录权限为 0700，文件权限为 0600。
 
 密码、单次验证码、数据库凭据和票据只在内存中交接，TOTP 种子始终留在本机 Keychain。扩展存储仅包含应用实例 ID 与已连接资源的身份键。应用重启后，扩展会为此前连接的资源申请一次新会话，复用原固定端口；网页刷新不会重建隧道。若网页登录已失效，等待登录后通过连接按钮恢复，不重复提交密码或验证码。宿主异常退出采用有限退避重连，重连不重放登录或票据；应用正常退出不会被后台扩展立即拉起。
 
@@ -137,4 +157,4 @@ DataGrip 项目从当前版本的近期项目记录自动识别：优先使用�
 - `browser/portal-bridge.js` 接管当前部署版本的数据库调用和安装提醒，仅在成功回调执行期间兼容 Mac 判断，随后恢复真实 User-Agent。它不改变服务端成功码或认证结果。
 - 当前默认使用 Ego 扩展的 Native Messaging 通道，捕获厂商 URI 后直接交接给已验证的本机宿主，不放进导航地址或 iframe。旧的加密 HTTP 回环接入口保留用于兼容性诊断，使用 P-256 ECDH、HKDF-SHA256 和 AES-GCM，限制来源、Host、消息大小、并发、超时及频率。
 - 首次真实 MySQL 联调使用的 `browser/ego-forward.mjs` 和 `Bastion --forward-sso` 保留为标准输入交接方式。不要把 `takePendingURI()` 的返回值打印、保存或放入命令行。
-- 打包应用仅对 `198.51.100.10` 与 `203.0.113.10` 配置经用户批准的 ATS 私有证书例外，继续强制 HTTPS 443、TLS 1.2+、固定叶证书指纹及有效期检查；不设置全局 ATS 放行，也不修改系统证书信任。
+- 打包应用仅对 `bastion.example.com` 与 `bastion-internal.example.com` 配置经用户批准的 ATS 私有证书例外，继续强制 HTTPS 443、TLS 1.2+、固定叶证书指纹及有效期检查；不设置全局 ATS 放行，也不修改系统证书信任。

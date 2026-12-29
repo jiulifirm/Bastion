@@ -83,7 +83,7 @@ async function pageCommand(command) {
     }
     let tabs = foregroundTab ? [foregroundTab] : await portalTabs(origin);
     if (!tabs.length) { await chrome.tabs.create({ url: origin + "/" }); tabs = await portalTabs(origin); }
-    const needsLegacyMySQL = gateway === "203.0.113.10" && (command.action === "connect" || command.connectMySQL === true);
+    const needsLegacyMySQL = gateway === "bastion-internal.example.com" && (command.action === "connect" || command.connectMySQL === true);
     const ready = tab => {
       const page = pages.get(tab.id);
       return !tab.discarded && page?.origin === origin && (!needsLegacyMySQL || page.legacyMySQL);

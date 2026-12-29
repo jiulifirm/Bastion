@@ -23,7 +23,7 @@ async function fixture({ ownership = "agentDelegatedToUser", tabs, mainClosed = 
     waitForFunction: async () => { throw new Error("SSH page must stay untouched"); },
     evaluate: async () => { throw new Error("SSH page must stay untouched"); } };
   const task = { spaceId: 42,
-    tabs: async () => tabs ?? [{ label: "p1", url: "https://198.51.100.10/", page: portalPage }],
+    tabs: async () => tabs ?? [{ label: "p1", url: "https://bastion.example.com/", page: portalPage }],
     page: label => label === "p1" ? portalPage : sshPage,
     newPage: async () => { calls.push("new-page"); return portalPage; },
     adopt: async page => page,
@@ -58,8 +58,8 @@ test("an explicit reopen resumes the handed-off Bastion space", async () => {
 
 test("an SSH page on the same gateway does not become a duplicate portal", async () => {
   const { calls, result } = await fixture({ ownership: "agent", tabs: [
-    { label: "p1", url: "https://198.51.100.10/" },
-    { label: "p2", url: "https://198.51.100.10/proxy/ssh?session=OFFLINE-NONLIVE" },
+    { label: "p1", url: "https://bastion.example.com/" },
+    { label: "p2", url: "https://bastion.example.com/proxy/ssh?session=OFFLINE-NONLIVE" },
   ] });
   assert.deepEqual(result, { status: "ready" });
   assert.ok(calls.includes("portal-evaluate"));
@@ -67,7 +67,7 @@ test("an SSH page on the same gateway does not become a duplicate portal", async
 
 test("closing the portal reuses its named space and opens one replacement page", async () => {
   const { calls, result } = await fixture({ mainClosed: true, tabs: [
-    { label: "p2", url: "https://198.51.100.10/proxy/ssh?session=OFFLINE-NONLIVE" },
+    { label: "p2", url: "https://bastion.example.com/proxy/ssh?session=OFFLINE-NONLIVE" },
   ] });
   assert.deepEqual(result, { status: "ready" });
   assert.ok(calls.includes("take-over:42"));
@@ -83,8 +83,8 @@ test("denied browser control stops once without claiming or opening another spac
 
 test("opening a configured portal focuses its tab without discovering or refreshing MySQL", async () => {
   const { calls, result } = await fixture({ configuration: { offline: true }, tabs: [
-    { label: "p1", url: "https://198.51.100.10/" },
-    { label: "p2", url: "https://198.51.100.10/proxy/ssh?session=OFFLINE-NONLIVE", active: true },
+    { label: "p1", url: "https://bastion.example.com/" },
+    { label: "p2", url: "https://bastion.example.com/proxy/ssh?session=OFFLINE-NONLIVE", active: true },
   ] });
   assert.deepEqual(result, { status: "ready" });
   assert.equal(calls.filter(call => call === "portal-cdp:Page.bringToFront").length, 1);

@@ -29,7 +29,7 @@ class InstallerTests(unittest.TestCase):
         binary.chmod(0o700)
         self.source = self.app / "Contents/Resources/ego-extension"
         self.source.mkdir(parents=True)
-        self.manifest = {"host_permissions": ["https://198.51.100.10/*", "https://203.0.113.10/*"],
+        self.manifest = {"host_permissions": ["https://bastion.example.com/*", "https://bastion-internal.example.com/*"],
                          "permissions": ["nativeMessaging", "storage", "scripting"],
                          "key": base64.b64encode(b"OFFLINE-PUBLIC-KEY").decode()}
         self.write_manifest()
@@ -67,7 +67,7 @@ class InstallerTests(unittest.TestCase):
         self.write_manifest()
         with self.assertRaisesRegex(RuntimeError, "permissions"):
             self.install()
-        self.manifest["host_permissions"] = ["https://198.51.100.10/*", "https://203.0.113.10/*"]
+        self.manifest["host_permissions"] = ["https://bastion.example.com/*", "https://bastion-internal.example.com/*"]
         self.write_manifest()
         self.support.mkdir()
         (self.support / "Bastion").symlink_to(self.source, target_is_directory=True)

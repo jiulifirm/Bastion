@@ -1,6 +1,6 @@
 // Bundled as a MAIN-world content script. Runtime APIs stay in the isolated content script.
 export function installPortalExtension({ installBridge, loginFormState, submitLogin, discoverMySQL, connectAllMySQL }) {
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin) ||
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin) ||
       !["/", "/index.html"].includes(location.pathname) || window.top !== window) return;
   const gateway = location.origin.slice("https://".length);
   window.bastionExtension?.stop();
@@ -45,7 +45,7 @@ export function installPortalExtension({ installBridge, loginFormState, submitLo
     if (installed && state !== previousLogin) {
       previousLogin = state;
       post({ type: "page-ready", loggedIn: state,
-        legacyMySQL: gateway === "203.0.113.10" && typeof window.bastionPortalBridge?.deliverPrivateMySQL === "function" });
+        legacyMySQL: gateway === "bastion-internal.example.com" && typeof window.bastionPortalBridge?.deliverPrivateMySQL === "function" });
     }
     void catalog();
   }
@@ -58,7 +58,7 @@ export function installPortalExtension({ installBridge, loginFormState, submitLo
     return false;
   }
   async function command(value) {
-    if ((value?.gateway ?? "198.51.100.10") !== gateway) return "needs-interaction";
+    if ((value?.gateway ?? "bastion.example.com") !== gateway) return "needs-interaction";
     if (busy) return "busy";
     busy = true;
     try {

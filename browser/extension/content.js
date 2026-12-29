@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  if (!["https://198.51.100.10", "https://203.0.113.10"].includes(location.origin) ||
+  if (!["https://bastion.example.com", "https://bastion-internal.example.com"].includes(location.origin) ||
       !["/", "/index.html"].includes(location.pathname) || window.top !== window) return;
   const gateway = location.origin.slice("https://".length);
   window.__bastionExtensionContent?.stop();
@@ -34,7 +34,7 @@
     if (sender.id !== chrome.runtime.id) return;
     if (message.type === "native-state") { send(message); return; }
     if (message.type !== "portal-command") return;
-    if ((message.command?.gateway ?? "198.51.100.10") !== gateway) {
+    if ((message.command?.gateway ?? "bastion.example.com") !== gateway) {
       reply({ status: "needs-interaction" });
       return;
     }

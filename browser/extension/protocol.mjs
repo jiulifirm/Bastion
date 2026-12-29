@@ -1,6 +1,6 @@
-export const ORIGIN = "https://198.51.100.10";
-export const ORIGINS = [ORIGIN, "https://203.0.113.10"];
-export const DEFAULT_GATEWAY = "198.51.100.10";
+export const ORIGIN = "https://bastion.example.com";
+export const ORIGINS = [ORIGIN, "https://bastion-internal.example.com"];
+export const DEFAULT_GATEWAY = "bastion.example.com";
 export const HOST = "io.github.jiulifirm.bastion";
 export const MAX_PAYLOAD = 65536;
 
@@ -28,7 +28,7 @@ export function deliveryPayload(value, gateway = DEFAULT_GATEWAY) {
       message.resources.length <= 256 && !message.uri && message.encryptedDB === undefined;
     if (message.kind !== "mysql-session" || !Number.isSafeInteger(message.resource?.accountID)) return false;
     if (message.encryptedDB !== undefined) {
-      return gateway === "203.0.113.10" && message.uri === undefined &&
+      return gateway === "bastion-internal.example.com" && message.uri === undefined &&
         typeof message.encryptedDB === "string" && message.encryptedDB.length > 24;
     }
     return typeof message.uri === "string" && message.uri.startsWith("ssosecdb://");

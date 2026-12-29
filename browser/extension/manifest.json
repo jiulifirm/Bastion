@@ -11,8 +11,8 @@
     "scripting"
   ],
   "host_permissions": [
-    "https://198.51.100.10/*",
-    "https://203.0.113.10/*"
+    "https://bastion.example.com/*",
+    "https://bastion-internal.example.com/*"
   ],
   "background": {
     "service_worker": "service-worker.mjs",
@@ -28,8 +28,8 @@
   "content_scripts": [
     {
       "matches": [
-        "https://198.51.100.10/*",
-        "https://203.0.113.10/*"
+        "https://bastion.example.com/*",
+        "https://bastion-internal.example.com/*"
       ],
       "js": [
         "content.js"
@@ -39,8 +39,8 @@
     },
     {
       "matches": [
-        "https://198.51.100.10/*",
-        "https://203.0.113.10/*"
+        "https://bastion.example.com/*",
+        "https://bastion-internal.example.com/*"
       ],
       "js": [
         "portal-main.js"

@@ -5,7 +5,7 @@ import test from "node:test";
 
 const source = readFileSync(new URL("./portal-bridge.js", import.meta.url), "utf8");
 
-function fixture(origin = "https://198.51.100.10") {
+function fixture(origin = "https://bastion.example.com") {
   const nodes = [];
   const frames = [];
   const watches = [];
@@ -56,13 +56,13 @@ function fixture(origin = "https://198.51.100.10") {
 }
 
 test("only the configured HTTPS portal is accepted", () => {
-  for (const origin of ["http://198.51.100.10", "https://example.com", "https://198.51.100.10:8443"]) {
+  for (const origin of ["http://bastion.example.com", "https://example.com", "https://bastion.example.com:8443"]) {
     assert.throws(() => fixture(origin).install(), /unsupported portal/);
   }
 });
 
 test("reloading upgrades the previous adapter and installs the private handoff once", () => {
-  const f = fixture("https://203.0.113.10");
+  const f = fixture("https://bastion-internal.example.com");
   let stops = 0;
   f.window.bastionPortalBridge = { state: () => ({ version: 6 }), stop: () => { stops++; } };
   f.install();

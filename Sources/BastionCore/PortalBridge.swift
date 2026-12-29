@@ -9,7 +9,7 @@ public final class PortalBridge: @unchecked Sendable {
         public let port: UInt16
         public let publicKey: String
     }
-    static let origin = "https://198.51.100.10"
+    static let origin = "https://bastion.example.com"
     static let context = Data("bastion-loopback-v1".utf8)
     private let key = P256.KeyAgreement.PrivateKey()
     private let listener: NWListener

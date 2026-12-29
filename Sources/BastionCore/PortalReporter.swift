@@ -24,11 +24,11 @@ public struct GatewayPolicy: Sendable {
     }
 
     public static let current = try! GatewayPolicy(
-        host: "198.51.100.10",
+        host: "bastion.example.com",
         certificateSHA256Hex: "062D00F264DA9AAD2824B2C1CDA0D8F591B7D201FB41F0B617DD6964495E3551"
     )
     public static let privateCloud = try! GatewayPolicy(
-        host: "203.0.113.10",
+        host: "bastion-internal.example.com",
         certificateSHA256Hex: "9FDEA1B9F8854259E2098470BE7CE19E9D14D572C60F544F14AFD2D3C34B71B6"
     )
     public static let supported = [current, privateCloud]
